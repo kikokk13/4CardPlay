@@ -22,10 +22,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Green felt table background */
+/* ---- Rich green felt table background ---- */
 .game-table {
   background:
-    radial-gradient(ellipse at 50% 40%, #237a38 0%, #1a5c2a 50%, #0e3d1a 100%);
+    radial-gradient(ellipse at 50% 30%, #2d9a4a 0%, #1f7a35 30%, #166a2a 60%, #0e4f1d 100%);
   min-height: 100dvh;
   position: relative;
   overflow-y: auto;
@@ -38,31 +38,144 @@ body {
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.02) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(0,0,0,0.1) 0%, transparent 50%);
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 70% 80%, rgba(0,0,0,0.12) 0%, transparent 40%);
   pointer-events: none;
+}
+
+/* ---- Game section cards (green frosted glass) ---- */
+.game-section {
+  background: linear-gradient(180deg, rgba(30,100,50,0.65) 0%, rgba(20,80,38,0.55) 100%);
+  border: 1.5px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 16px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@media (min-width: 640px) {
+  .game-section {
+    border-radius: 20px;
+  }
 }
 
 /* ---- Card faces ---- */
 .card-face {
   background: linear-gradient(145deg, #ffffff 0%, #f8f6f0 100%);
   box-shadow:
-    0 2px 8px rgba(0,0,0,0.15),
-    0 1px 3px rgba(0,0,0,0.1),
+    0 2px 8px rgba(0,0,0,0.18),
+    0 1px 3px rgba(0,0,0,0.12),
     inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
+/* ---- Ornate card back (burgundy/maroon with gold frame) ---- */
 .card-back {
-  background: linear-gradient(135deg, #2c3e8c 0%, #1a2668 50%, #2c3e8c 100%);
+  background: linear-gradient(145deg, #7a2e2e 0%, #5c1a1a 40%, #4a1515 60%, #6b2525 100%);
   box-shadow:
-    0 2px 8px rgba(0,0,0,0.3),
-    0 1px 3px rgba(0,0,0,0.15);
+    0 3px 10px rgba(0,0,0,0.35),
+    0 1px 3px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,200,150,0.1);
+  border: 1.5px solid rgba(180,140,80,0.35);
 }
 
-.card-back-pattern {
+/* Ornate inner frame pattern */
+.card-back-ornate {
+  position: relative;
   background-image:
-    repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.04) 4px, rgba(255,255,255,0.04) 8px),
-    repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255,255,255,0.04) 4px, rgba(255,255,255,0.04) 8px);
+    repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(180,140,80,0.06) 3px, rgba(180,140,80,0.06) 4px),
+    repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(180,140,80,0.06) 3px, rgba(180,140,80,0.06) 4px);
+}
+
+.card-back-ornate::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(180,140,80,0.3);
+  border-radius: 3px;
+}
+
+.card-back-ornate::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 0.5px solid rgba(180,140,80,0.15);
+  border-radius: 2px;
+}
+
+@media (min-width: 640px) {
+  .card-back-ornate::before {
+    inset: 4px;
+    border-radius: 4px;
+  }
+  .card-back-ornate::after {
+    inset: 7px;
+    border-radius: 3px;
+  }
+}
+
+/* ---- Deck card back (same ornate but with bolder center) ---- */
+.card-back-deck {
+  background: linear-gradient(145deg, #7a2e2e 0%, #5c1a1a 40%, #4a1515 60%, #6b2525 100%);
+  border: 2px solid rgba(180,140,80,0.4);
+}
+
+.card-back-deck-inner {
+  position: relative;
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(180,140,80,0.05) 4px, rgba(180,140,80,0.05) 5px),
+    repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(180,140,80,0.05) 4px, rgba(180,140,80,0.05) 5px);
+}
+
+.card-back-deck-inner::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid rgba(180,140,80,0.35);
+  border-radius: 4px;
+}
+
+/* ---- Gold medallion for card back center ---- */
+.card-medallion {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(212,168,67,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(212,168,67,0.2) 0%, rgba(212,168,67,0.05) 100%);
+  box-shadow: 0 0 4px rgba(212,168,67,0.2);
+}
+
+@media (min-width: 640px) {
+  .card-medallion {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+  }
+}
+
+/* ---- Deck large medallion ---- */
+.deck-medallion {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(212,168,67,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(212,168,67,0.25) 0%, rgba(212,168,67,0.08) 100%);
+  box-shadow: 0 0 8px rgba(212,168,67,0.15);
+}
+
+@media (min-width: 640px) {
+  .deck-medallion {
+    width: 48px;
+    height: 48px;
+    border-width: 2.5px;
+  }
 }
 
 .card-ghost {
@@ -72,34 +185,42 @@ body {
 }
 
 .deck-stack {
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.45));
 }
 
 /* ---- Active-player zone glow ---- */
 .zone-active-human {
   box-shadow:
-    0 0 20px rgba(52,211,153,0.25),
-    0 0 40px rgba(52,211,153,0.10),
-    inset 0 0 30px rgba(52,211,153,0.05);
-  border-color: rgba(52,211,153,0.5) !important;
+    0 0 20px rgba(52,211,153,0.2),
+    0 0 40px rgba(52,211,153,0.08),
+    inset 0 0 20px rgba(52,211,153,0.04);
+  border-color: rgba(52,211,153,0.4) !important;
 }
 
 .zone-active-computer {
   box-shadow:
-    0 0 20px rgba(96,165,250,0.25),
-    0 0 40px rgba(96,165,250,0.10),
-    inset 0 0 30px rgba(96,165,250,0.05);
-  border-color: rgba(96,165,250,0.5) !important;
+    0 0 20px rgba(96,165,250,0.2),
+    0 0 40px rgba(96,165,250,0.08),
+    inset 0 0 20px rgba(96,165,250,0.04);
+  border-color: rgba(96,165,250,0.4) !important;
+}
+
+.zone-active-opponent2 {
+  box-shadow:
+    0 0 20px rgba(168,85,247,0.2),
+    0 0 40px rgba(168,85,247,0.08),
+    inset 0 0 20px rgba(168,85,247,0.04);
+  border-color: rgba(168,85,247,0.4) !important;
 }
 
 .zone-inactive {
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 /* ---- Scrollbar ---- */
 .game-log-scroll::-webkit-scrollbar { width: 5px; }
 .game-log-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
-.game-log-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+.game-log-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
 
 /* ---- Animations ---- */
 @keyframes soft-pulse {
@@ -121,4 +242,27 @@ body {
 }
 .log-entry-appear {
   animation: slide-in 0.3s ease-out;
+}
+
+/* ---- Completed quartet badge ---- */
+.quartet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+
+/* ---- Log section ---- */
+.log-section {
+  background: linear-gradient(180deg, rgba(20,70,35,0.7) 0%, rgba(15,55,28,0.6) 100%);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }

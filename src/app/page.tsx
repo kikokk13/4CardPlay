@@ -27,7 +27,7 @@ export default function Home() {
         />
       );
     case "computer":
-      return <GameBoard />;
+      return <GameBoard onHome={() => setMode("home")} />;
     case "lobby":
       return <Lobby onBack={() => setMode("home")} />;
     case "multiplayer":

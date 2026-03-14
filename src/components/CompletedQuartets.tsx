@@ -2,6 +2,7 @@
 
 import type { CategoryId } from "@/engine/types";
 import { getCategoryStyle } from "@/lib/categoryColors";
+import { CategoryIcon } from "./icons/CategoryIcons";
 
 interface CompletedQuartetsProps {
   quartets: readonly CategoryId[];
@@ -27,16 +28,16 @@ export function CompletedQuartets({
 
   const countColor = "text-yellow-300";
 
-  const badgeBg =
+  const iconColor =
     variant === "human"
-      ? "bg-emerald-500/15 border-emerald-500/20 text-emerald-200"
+      ? "text-emerald-300"
       : variant === "opponent2"
-        ? "bg-purple-500/15 border-purple-500/20 text-purple-200"
-        : "bg-blue-500/15 border-blue-500/20 text-blue-200";
+        ? "text-purple-300"
+        : "text-blue-300";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className={`text-xs font-bold ${labelColor}`}>
+      <span className={`text-xs font-bold ${labelColor} flex items-center gap-1`}>
         {label}: <span className={`text-base font-black ${countColor}`}>{count}</span>
       </span>
 
@@ -45,10 +46,10 @@ export function CompletedQuartets({
         return (
           <span
             key={catId}
-            className={`${badgeBg} px-2 py-0.5 rounded-lg text-[11px] font-bold border flex items-center gap-1`}
+            className="quartet-badge"
           >
-            <span>{style.emoji}</span>
-            {categoryName(catId)}
+            <CategoryIcon categoryId={catId} size={13} className={iconColor} />
+            <span className="text-white/80">{categoryName(catId)}</span>
           </span>
         );
       })}

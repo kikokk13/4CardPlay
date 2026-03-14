@@ -3,14 +3,16 @@
 import { useState, useEffect, useCallback } from "react";
 import { useMultiplayerStore } from "@/store/multiplayerStore";
 import type { PlayerId, CardId } from "@/engine/types";
+import { Target, DoorOpen, User, Bot, ScrollText, X, ChevronRight, Menu } from "lucide-react";
 import { OpponentHand } from "./OpponentHand";
 import { PlayerHand } from "./PlayerHand";
 import { DeckPile } from "./DeckPile";
 import { GameLog } from "./GameLog";
 import { TurnIndicator } from "./TurnIndicator";
 import { GameOverDialog } from "./GameOverDialog";
+import { GameHeader } from "./GameHeader";
+import { MusicToggle } from "./MusicToggle";
 
-/** Get display name for a seat — uses actual player name from OpponentInfo. */
 function getSeatDisplayName(seat: PlayerId, mySeat: PlayerId, opponents: { seat: PlayerId; name?: string }[], myName?: string): string {
   if (seat === mySeat) return myName ?? "אתה";
   const opp = opponents.find((o) => o.seat === seat);
@@ -28,7 +30,6 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
   const requestRematch = useMultiplayerStore((s) => s.requestRematch);
   const leave = useMultiplayerStore((s) => s.leave);
 
-  // Subscribe to playerView to trigger re-renders
   const playerView = useMultiplayerStore((s) => s.playerView);
   const error = useMultiplayerStore((s) => s.error);
   const clearError = useMultiplayerStore((s) => s.clearError);
@@ -51,11 +52,9 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
   const opponents = useMultiplayerStore((s) => s.getOpponents)();
   const is3Player = useMultiplayerStore((s) => s.getIs3Player)();
 
-  // For 3-player: after picking a card, show target selection popup
   const [pendingCardId, setPendingCardId] = useState<CardId | null>(null);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
-  // Browser beforeunload warning during active game
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (playerView?.status === "playing") {
@@ -68,10 +67,8 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
 
   const handleAskForCard = useCallback((cardId: CardId) => {
     if (is3Player) {
-      // Show target selection popup
       setPendingCardId(cardId);
     } else {
-      // 2-player: ask the only opponent
       askForCard(cardId);
     }
   }, [is3Player, askForCard]);
@@ -98,17 +95,14 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
     onLeave();
   };
 
-  // Determine whose turn it is for the turn indicator
   const currentTurnSeat = playerView?.currentTurn;
-  const isOpponentTurn = !isMyTurn && !isGameOver;
   const myName = playerView?.myName;
   const currentTurnLabel = currentTurnSeat && mySeat
     ? getSeatDisplayName(currentTurnSeat, mySeat, opponents, myName)
     : "היריב";
 
-  // Score display for all players
   const allScores = [
-    { seat: mySeat ?? "player1", label: myName ?? "אתה", score: myScore },
+    { seat: mySeat ?? "player1", label: myName ?? "אתה", score: myScore, isMe: true },
     ...opponents.map((opp) => ({
       seat: opp.seat,
       label: opp.name ?? "יריב",
@@ -116,62 +110,36 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
     })),
   ];
 
-  // For GameOverDialog: pass scores array
   const totalOpponentScore = opponents.reduce((sum, o) => sum + o.completedQuartets.length, 0);
 
   return (
     <div className="game-table">
-      <div className="relative z-10 max-w-6xl mx-auto px-2 py-2 sm:p-4 flex flex-col gap-2 sm:gap-3">
-        {/* Title bar */}
-        <header className="flex items-center justify-between gap-2">
-          <button
-            onClick={handleLeave}
-            className="text-[10px] sm:text-[11px] text-white/20 hover:text-white/50 underline underline-offset-2 cursor-pointer transition-colors shrink-0"
-          >
-            עזוב
-          </button>
-          <div className="text-center min-w-0">
-            <h1 className="text-sm sm:text-xl font-black text-yellow-300/80 drop-shadow">
-              רביעיות
-            </h1>
-            <span className="text-[8px] sm:text-[10px] text-white/25 block">
-              חדר: {roomId}
-            </span>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm shrink-0">
-            {allScores.map((s, i) => (
-              <span key={s.seat} className="flex items-center gap-0.5 sm:gap-1">
-                {i > 0 && <span className="text-white/20">-</span>}
-                <span className={i === 0 ? "text-emerald-300 font-black" : "text-blue-300 font-black"}>
-                  {s.score}
-                </span>
-              </span>
-            ))}
-          </div>
-        </header>
+      <div className="relative z-10 max-w-6xl mx-auto px-2 py-2 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
+
+        {/* Header */}
+        <GameHeader
+          scores={allScores}
+          roomCode={roomId ?? undefined}
+          onAction={handleLeave}
+          actionLabel="עזוב"
+        />
 
         {/* Error */}
         {error && (
-          <div className="bg-red-500/20 border border-red-400/30 rounded-lg px-3 py-1.5 text-red-200 text-xs sm:text-sm text-center">
-            {error}
-            <button
-              onClick={clearError}
-              className="mr-2 text-red-300/60 hover:text-red-200 cursor-pointer"
-            >
-              ✕
+          <div className="bg-red-500/20 border border-red-400/30 rounded-xl px-3 py-1.5 text-red-200 text-xs sm:text-sm text-center flex items-center justify-center gap-2">
+            <span>{error}</span>
+            <button onClick={clearError} className="text-red-300/60 hover:text-red-200 cursor-pointer">
+              <X size={14} />
             </button>
           </div>
         )}
 
-        {/* Leave message (player left / AI takeover) */}
+        {/* Leave message */}
         {leaveMessage && (
-          <div className="bg-orange-500/20 border border-orange-400/30 rounded-lg px-3 py-1.5 text-orange-200 text-xs sm:text-sm text-center">
-            {leaveMessage}
-            <button
-              onClick={clearLeaveMessage}
-              className="mr-2 text-orange-300/60 hover:text-orange-200 cursor-pointer"
-            >
-              ✕
+          <div className="bg-orange-500/20 border border-orange-400/30 rounded-xl px-3 py-1.5 text-orange-200 text-xs sm:text-sm text-center flex items-center justify-center gap-2">
+            <span>{leaveMessage}</span>
+            <button onClick={clearLeaveMessage} className="text-orange-300/60 hover:text-orange-200 cursor-pointer">
+              <X size={14} />
             </button>
           </div>
         )}
@@ -225,10 +193,20 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
         />
 
         {/* Action Log */}
-        <div className="bg-black/25 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 border border-white/8">
-          <div className="flex items-center gap-1.5 mb-1.5 sm:mb-2">
-            <span className="text-xs sm:text-base">📋</span>
-            <h3 className="text-[10px] sm:text-sm font-black text-white/50">מה קרה?</h3>
+        <div className="log-section p-2.5 sm:p-4">
+          <div className="flex items-center justify-between mb-1.5 sm:mb-2">
+            <div className="flex items-center gap-1.5">
+              <button className="text-white/30 hover:text-white/50 cursor-pointer transition-colors">
+                <ChevronRight size={16} />
+              </button>
+              <button className="text-white/30 hover:text-white/50 cursor-pointer transition-colors">
+                <Menu size={14} />
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-[10px] sm:text-sm font-black text-white/50">מה קרה?</h3>
+              <ScrollText size={14} className="text-white/35" />
+            </div>
           </div>
           <GameLog
             log={log}
@@ -243,38 +221,39 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
           />
         </div>
 
-        {/* Bottom spacer for safe area */}
+        {/* Bottom spacer */}
         <div className="h-2 sm:h-0" />
       </div>
+
+      {/* Music toggle - floating */}
+      <MusicToggle />
 
       {/* Target selection popup for 3-player */}
       {pendingCardId && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-gradient-to-b from-gray-800 to-gray-900 rounded-2xl overflow-hidden max-w-xs w-full shadow-2xl border border-white/10">
             <div className="text-center py-4 px-4">
-              <div className="text-2xl sm:text-3xl mb-2">🎯</div>
+              <Target size={32} className="text-yellow-400 mx-auto mb-2" />
               <h3 className="text-base sm:text-lg font-black text-white mb-1">ממי לבקש?</h3>
-              <p className="text-xs sm:text-sm text-white/40 mb-4">
-                בחר שחקן לבקש ממנו את הקלף
-              </p>
+              <p className="text-xs sm:text-sm text-white/40 mb-4">בחר שחקן לבקש ממנו את הקלף</p>
               <div className="flex flex-col gap-2">
-                {opponents.map((opp, idx) => {
-                  return (
-                    <button
-                      key={opp.seat}
-                      onClick={() => handleSelectTarget(opp.seat)}
-                      className={`
-                        w-full py-3 rounded-xl font-bold text-sm sm:text-base transition-all cursor-pointer active:scale-95
-                        ${idx === 0
-                          ? "bg-blue-500/30 border border-blue-400/30 text-blue-200 hover:bg-blue-500/40"
-                          : "bg-purple-500/30 border border-purple-400/30 text-purple-200 hover:bg-purple-500/40"
-                        }
-                      `}
-                    >
-                      {opp.connected ? "👤" : "🤖"} {opp.name ?? "יריב"} ({opp.cardCount} קלפים)
-                    </button>
-                  );
-                })}
+                {opponents.map((opp, idx) => (
+                  <button
+                    key={opp.seat}
+                    onClick={() => handleSelectTarget(opp.seat)}
+                    className={`
+                      w-full py-3 rounded-xl font-bold text-sm sm:text-base transition-all cursor-pointer active:scale-95
+                      flex items-center justify-center gap-2
+                      ${idx === 0
+                        ? "bg-blue-500/30 border border-blue-400/30 text-blue-200 hover:bg-blue-500/40"
+                        : "bg-purple-500/30 border border-purple-400/30 text-purple-200 hover:bg-purple-500/40"
+                      }
+                    `}
+                  >
+                    {opp.connected ? <User size={16} /> : <Bot size={16} />}
+                    {opp.name ?? "יריב"} ({opp.cardCount} קלפים)
+                  </button>
+                ))}
               </div>
               <button
                 onClick={() => setPendingCardId(null)}
@@ -292,13 +271,10 @@ export function MultiplayerGameBoard({ onLeave }: MultiplayerGameBoardProps) {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-gradient-to-b from-gray-800 to-gray-900 rounded-2xl overflow-hidden max-w-xs w-full shadow-2xl border border-white/10">
             <div className="text-center py-5 px-4">
-              <div className="text-3xl mb-2">🚪</div>
+              <DoorOpen size={36} className="text-red-400 mx-auto mb-2" />
               <h3 className="text-lg font-black text-white mb-2">בטוח שברצונך לעזוב?</h3>
               <p className="text-xs sm:text-sm text-white/40 mb-4">
-                {is3Player
-                  ? "המחשב ישחק במקומך"
-                  : "המשחק ייגמר"
-                }
+                {is3Player ? "המחשב ישחק במקומך" : "המשחק ייגמר"}
               </p>
               <div className="flex gap-2">
                 <button

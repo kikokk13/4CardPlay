@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CardId, CategoryId } from "@/engine/types";
 import { CategoryGroup } from "./CategoryGroup";
 import { CompletedQuartets } from "./CompletedQuartets";
+import { AvatarIcon } from "./icons/AvatarIcon";
 
 interface PlayerHandProps {
   handGroups: [CategoryId, CardId[]][];
@@ -39,27 +40,26 @@ export function PlayerHand({
   return (
     <div
       className={`
-        rounded-xl sm:rounded-2xl p-2 sm:p-4 border-2 transition-all duration-500
-        ${isActive
-          ? "bg-emerald-500/10 zone-active-human border-emerald-400/30"
-          : "bg-black/15 zone-inactive border-white/5"
-        }
+        game-section p-2.5 sm:p-4 transition-all duration-500
+        ${isActive ? "zone-active-human" : "zone-inactive"}
       `}
     >
       {/* Header row */}
       <div className="flex items-center justify-between mb-2 sm:mb-3">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <span className="text-lg sm:text-2xl">🧑</span>
-          <span className="text-white/90 font-black text-sm sm:text-base">השחקן שלך</span>
+          <span className="bg-white/10 text-white/70 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-black border border-white/10">
+            {totalCards} קלפים
+          </span>
           {isActive && (
             <span className="bg-emerald-500/30 text-emerald-200 text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full border border-emerald-400/30">
               תורך!
             </span>
           )}
         </div>
-        <span className="bg-white/10 text-white/70 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-black border border-white/10">
-          {totalCards} קלפים
-        </span>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="text-white/90 font-black text-sm sm:text-base">!השחקן שלך</span>
+          <AvatarIcon variant="player" size={28} />
+        </div>
       </div>
 
       {/* Cards */}

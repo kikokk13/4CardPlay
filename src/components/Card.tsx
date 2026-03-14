@@ -1,6 +1,7 @@
 "use client";
 
 import { getCategoryStyle, getCardEmoji } from "@/lib/categoryColors";
+import { CategoryIcon } from "./icons/CategoryIcons";
 
 interface CardProps {
   name: string;
@@ -66,7 +67,8 @@ export function Card({
         <span className="text-[7px] sm:text-[9px] text-white font-bold truncate">
           {categoryName}
         </span>
-        <span className="text-[10px] sm:text-xs">{style.emoji}</span>
+        <CategoryIcon categoryId={categoryId} size={10} className="text-white/90 sm:hidden" />
+        <CategoryIcon categoryId={categoryId} size={12} className="text-white/90 hidden sm:block" />
       </div>
       {/* Card body */}
       <div className="flex-1 flex flex-col items-center justify-center gap-0.5 px-0.5">
@@ -92,9 +94,9 @@ export function CardBack({ className }: { className?: string }) {
         ${className ?? ""}
       `}
     >
-      <div className="card-back-pattern w-full h-full flex items-center justify-center">
-        <div className="w-4 h-4 sm:w-6 sm:h-6 rounded-full border border-yellow-400/30 flex items-center justify-center">
-          <span className="text-yellow-400/40 text-[8px] sm:text-[10px] font-bold">R</span>
+      <div className="card-back-ornate w-full h-full flex items-center justify-center">
+        <div className="card-medallion z-10">
+          <span className="text-yellow-400/70 text-[7px] sm:text-[9px] font-black">R</span>
         </div>
       </div>
     </div>

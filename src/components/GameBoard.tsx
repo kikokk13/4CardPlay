@@ -1,14 +1,21 @@
 "use client";
 
 import { useGameStore } from "@/store/gameStore";
+import { ScrollText, ChevronRight, Menu } from "lucide-react";
 import { OpponentHand } from "./OpponentHand";
 import { PlayerHand } from "./PlayerHand";
 import { DeckPile } from "./DeckPile";
 import { GameLog } from "./GameLog";
 import { TurnIndicator } from "./TurnIndicator";
 import { GameOverDialog } from "./GameOverDialog";
+import { GameHeader } from "./GameHeader";
+import { MusicToggle } from "./MusicToggle";
 
-export function GameBoard() {
+interface GameBoardProps {
+  onHome?: () => void;
+}
+
+export function GameBoard({ onHome }: GameBoardProps) {
   const gameState = useGameStore((s) => s.gameState);
   const isAIThinking = useGameStore((s) => s.isAIThinking);
   const askForCard = useGameStore((s) => s.askForCard);
@@ -30,25 +37,17 @@ export function GameBoard() {
 
   return (
     <div className="game-table">
-      <div className="relative z-10 max-w-6xl mx-auto px-2 py-2 sm:p-4 flex flex-col gap-2 sm:gap-3">
+      <div className="relative z-10 max-w-6xl mx-auto px-2 py-2 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
 
-        {/* Title bar */}
-        <header className="flex items-center justify-between gap-2">
-          <button
-            onClick={startNewGame}
-            className="text-[10px] sm:text-[11px] text-white/20 hover:text-white/50 underline underline-offset-2 cursor-pointer transition-colors shrink-0"
-          >
-            משחק חדש
-          </button>
-          <h1 className="text-base sm:text-xl font-black text-yellow-300/80 drop-shadow">
-            רביעיות
-          </h1>
-          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm shrink-0">
-            <span className="text-emerald-300 font-black">{humanScore}</span>
-            <span className="text-white/20">-</span>
-            <span className="text-blue-300 font-black">{computerScore}</span>
-          </div>
-        </header>
+        {/* Header */}
+        <GameHeader
+          scores={[
+            { seat: "player1", label: "אתה", score: humanScore, isMe: true },
+            { seat: "player2", label: "המחשב", score: computerScore },
+          ]}
+          onAction={startNewGame}
+          actionLabel="משחק חדש"
+        />
 
         {/* Turn Banner */}
         <TurnIndicator
@@ -87,15 +86,20 @@ export function GameBoard() {
         />
 
         {/* Action Log */}
-        <div className="bg-black/25 backdrop-blur-sm rounded-xl sm:rounded-2xl p-3 sm:p-4 border border-white/8">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-sm sm:text-base">📋</span>
-            <h3 className="text-xs sm:text-sm font-black text-white/50">מה קרה?</h3>
-            <span className="text-[9px] sm:text-[10px] text-white/20 mr-auto">
-              {gameState.log.length > 0
-                ? `${Math.min(gameState.log.length, 10)} אירועים אחרונים`
-                : ""}
-            </span>
+        <div className="log-section p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-1.5">
+              <button className="text-white/30 hover:text-white/50 cursor-pointer transition-colors">
+                <ChevronRight size={16} />
+              </button>
+              <button className="text-white/30 hover:text-white/50 cursor-pointer transition-colors">
+                <Menu size={14} />
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-xs sm:text-sm font-black text-white/50">מה קרה?</h3>
+              <ScrollText size={14} className="text-white/35" />
+            </div>
           </div>
           <GameLog
             log={gameState.log}
@@ -104,7 +108,13 @@ export function GameBoard() {
             mySeat="player1"
           />
         </div>
+
+        {/* Bottom spacer */}
+        <div className="h-2 sm:h-0" />
       </div>
+
+      {/* Music toggle - floating */}
+      <MusicToggle />
 
       {/* Game Over */}
       {isGameOver && (

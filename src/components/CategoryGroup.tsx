@@ -4,6 +4,7 @@ import type { CardId, CategoryId } from "@/engine/types";
 import { cardIndexOf } from "@/engine/deck";
 import { Card } from "./Card";
 import { getCategoryStyle } from "@/lib/categoryColors";
+import { CategoryIcon } from "./icons/CategoryIcons";
 
 interface CategoryGroupProps {
   categoryId: CategoryId;
@@ -54,7 +55,7 @@ export function CategoryGroup({
           }
         `}
       >
-        <span className="text-sm sm:text-base">{style.emoji}</span>
+        <CategoryIcon categoryId={categoryId} size={16} className="text-white/80" />
         <span className="font-bold text-white/90 text-xs sm:text-sm">{categoryName}</span>
         {/* Progress pips */}
         <span className="flex gap-0.5 sm:gap-1 mr-1">

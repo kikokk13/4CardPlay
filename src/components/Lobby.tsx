@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMultiplayerStore } from "@/store/multiplayerStore";
+import { Loader, Users, Copy, ArrowRight } from "lucide-react";
 
 interface LobbyProps {
   onBack: () => void;
@@ -31,7 +32,7 @@ export function Lobby({ onBack }: LobbyProps) {
     return (
       <div className="game-table flex flex-col items-center justify-center px-4 py-6">
         <div className="text-center w-full max-w-md relative z-10">
-          <div className="text-4xl sm:text-5xl mb-4 sm:mb-6">⏳</div>
+          <Loader size={48} className="text-yellow-300/70 mx-auto mb-4 sm:mb-6 animate-spin" />
           <h2 className="text-xl sm:text-2xl font-black text-white mb-2">ממתינים לשחקנים...</h2>
           <p className="text-white/40 text-xs sm:text-sm mb-2">שתף את הקוד עם חברים</p>
           <p className="text-white/50 text-sm sm:text-base font-bold mb-6 sm:mb-8">
@@ -39,16 +40,17 @@ export function Lobby({ onBack }: LobbyProps) {
           </p>
 
           {/* Room code */}
-          <div className="bg-black/30 rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-white/10 mb-6 sm:mb-8">
+          <div className="bg-black/30 rounded-2xl p-4 sm:p-6 border border-white/10 mb-6 sm:mb-8">
             <p className="text-white/50 text-xs mb-2">קוד החדר:</p>
             <div className="text-3xl sm:text-5xl font-black text-yellow-300 tracking-[0.3em] mb-3">
               {roomId}
             </div>
             <button
               onClick={() => navigator.clipboard.writeText(roomId)}
-              className="bg-white/10 border border-white/15 rounded-lg px-4 py-2 text-xs sm:text-sm text-white/70 hover:text-white hover:bg-white/15 cursor-pointer transition-all active:scale-95"
+              className="bg-white/10 border border-white/15 rounded-lg px-4 py-2 text-xs sm:text-sm text-white/70 hover:text-white hover:bg-white/15 cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 mx-auto"
             >
-              📋 העתק קוד
+              <Copy size={14} />
+              העתק קוד
             </button>
           </div>
 
@@ -67,7 +69,7 @@ export function Lobby({ onBack }: LobbyProps) {
   return (
     <div className="game-table flex flex-col items-center justify-center px-4 py-6">
       <div className="text-center w-full max-w-md relative z-10">
-        <div className="text-4xl sm:text-5xl mb-4 sm:mb-6">👥</div>
+        <Users size={48} className="text-blue-300/70 mx-auto mb-4 sm:mb-6" />
         <h2 className="text-2xl sm:text-3xl font-black text-yellow-300 mb-2">מולטיפלייר</h2>
         <p className="text-white/40 text-xs sm:text-sm mb-6 sm:mb-10">שחק מול חברים</p>
 
@@ -106,26 +108,26 @@ export function Lobby({ onBack }: LobbyProps) {
             <button
               onClick={() => setSelectedMaxPlayers(2)}
               className={`
-                px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all cursor-pointer
+                px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center gap-1.5
                 ${selectedMaxPlayers === 2
                   ? "bg-yellow-400/90 text-gray-900 shadow-lg"
                   : "bg-white/10 text-white/60 border border-white/15 hover:bg-white/15"
                 }
               `}
             >
-              👥 2 שחקנים
+              <Users size={16} /> 2 שחקנים
             </button>
             <button
               onClick={() => setSelectedMaxPlayers(3)}
               className={`
-                px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all cursor-pointer
+                px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center gap-1.5
                 ${selectedMaxPlayers === 3
                   ? "bg-yellow-400/90 text-gray-900 shadow-lg"
                   : "bg-white/10 text-white/60 border border-white/15 hover:bg-white/15"
                 }
               `}
             >
-              👥 3 שחקנים
+              <Users size={16} /> 3 שחקנים
             </button>
           </div>
         </div>
@@ -135,7 +137,7 @@ export function Lobby({ onBack }: LobbyProps) {
           <button
             onClick={() => createRoom(selectedMaxPlayers, playerName.trim() || undefined)}
             disabled={lobbyState === "creating" || !playerName.trim()}
-            className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 px-6 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black text-base sm:text-lg
+            className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 px-6 py-3.5 sm:py-4 rounded-2xl font-black text-base sm:text-lg
               hover:from-yellow-300 hover:to-yellow-400 transition-all cursor-pointer
               shadow-lg hover:shadow-xl hover:scale-105 active:scale-95
               disabled:opacity-50 disabled:hover:scale-100"
@@ -151,7 +153,7 @@ export function Lobby({ onBack }: LobbyProps) {
           <div className="flex-1 h-px bg-white/10" />
         </div>
 
-        {/* Join Room — stacked on mobile, side-by-side on larger */}
+        {/* Join Room */}
         <div className="flex flex-col gap-2.5">
           <input
             type="text"
@@ -170,8 +172,9 @@ export function Lobby({ onBack }: LobbyProps) {
             disabled={joinCode.length !== 4 || lobbyState === "joining" || !playerName.trim()}
             className="w-full bg-white/10 border border-white/15 rounded-xl px-6 py-3.5 text-white font-black text-base
               hover:bg-white/20 transition-all cursor-pointer active:scale-95
-              disabled:opacity-30 disabled:cursor-not-allowed"
+              disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
+            <ArrowRight size={18} />
             {lobbyState === "joining" ? "מצטרף..." : "הצטרף לחדר"}
           </button>
         </div>

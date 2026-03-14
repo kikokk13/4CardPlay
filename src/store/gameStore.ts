@@ -151,7 +151,24 @@ function runAILoop(initialState: GameState) {
     }
 
     if (!hasValidMoves(state, "player2")) {
-      useGameStore.setState({ isAIThinking: false });
+      // Safety: if the AI has the turn but no valid moves,
+      // pass the turn to the human player so the game doesn't get stuck.
+      const canHumanPlay = hasValidMoves(state, "player1");
+      if (!canHumanPlay && state.deck.length === 0) {
+        // Nobody can play — end the game
+        const p1Score = state.players.player1.completedQuartets.length;
+        const p2Score = state.players.player2.completedQuartets.length;
+        const winner = p1Score > p2Score ? "player1" as PlayerId : p2Score > p1Score ? "player2" as PlayerId : "draw" as const;
+        useGameStore.setState({
+          gameState: { ...state, status: "finished", winner },
+          isAIThinking: false,
+        });
+      } else {
+        useGameStore.setState({
+          gameState: { ...state, currentTurn: "player1", turnNumber: state.turnNumber + 1 },
+          isAIThinking: false,
+        });
+      }
       return;
     }
 

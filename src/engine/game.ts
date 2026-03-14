@@ -265,22 +265,25 @@ export function applyAsk(
   // Check game end
   let gameEnded = shouldGameEnd(newState);
 
-  // Handle no valid moves for next player
-  if (!gameEnded && turnChanged && !hasValidMoves(newState, nextTurn)) {
+  // Handle case where current player (asker on success, or next on fail) has no valid moves.
+  // This can happen when a successful ask completes a quartet leaving the asker with 0 cards,
+  // or when the next player simply has no cards to ask from.
+  const playerToCheck = newState.currentTurn;
+  if (!gameEnded && !hasValidMoves(newState, playerToCheck)) {
+    // Try auto-draw from deck
     if (newState.deck.length > 0) {
-      // Next player has no cards to ask from — auto-draw from deck
       const drawn = drawCard(newState.deck);
       if (drawn) {
-        const nextPlayerState = newState.players[nextTurn];
+        const pState = newState.players[playerToCheck];
         const resolvedDraw = resolveQuartets(
-          [...nextPlayerState.hand, drawn.card],
-          [...nextPlayerState.completedQuartets],
+          [...pState.hand, drawn.card],
+          [...pState.completedQuartets],
         );
         newState = {
           ...newState,
           players: {
             ...newState.players,
-            [nextTurn]: {
+            [playerToCheck]: {
               hand: resolvedDraw.hand,
               completedQuartets: resolvedDraw.completedQuartets,
             },
@@ -291,11 +294,38 @@ export function applyAsk(
       }
     }
 
-    // If still no valid moves, try to find a player who can play
-    if (!gameEnded && !hasValidMoves(newState, nextTurn)) {
-      const activePlayer = findNextActivePlayer(newState, nextTurn);
+    // If still no valid moves, find the next player who can play
+    if (!gameEnded && !hasValidMoves(newState, playerToCheck)) {
+      const activePlayer = findNextActivePlayer(newState, playerToCheck);
       if (activePlayer) {
-        newState = { ...newState, currentTurn: activePlayer };
+        newState = {
+          ...newState,
+          currentTurn: activePlayer,
+          turnNumber: newState.turnNumber + (activePlayer !== playerToCheck ? 1 : 0),
+        };
+        // Also need to ensure this new player can play; if not, keep searching
+        if (!hasValidMoves(newState, activePlayer) && newState.deck.length > 0) {
+          const drawn2 = drawCard(newState.deck);
+          if (drawn2) {
+            const p2State = newState.players[activePlayer];
+            const resolved2 = resolveQuartets(
+              [...p2State.hand, drawn2.card],
+              [...p2State.completedQuartets],
+            );
+            newState = {
+              ...newState,
+              players: {
+                ...newState.players,
+                [activePlayer]: {
+                  hand: resolved2.hand,
+                  completedQuartets: resolved2.completedQuartets,
+                },
+              },
+              deck: drawn2.newDeck,
+            };
+            gameEnded = shouldGameEnd(newState);
+          }
+        }
       } else {
         // Nobody can play — game ends
         gameEnded = true;
